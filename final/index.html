@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-Hans"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#f8f8f4">
+<title>COMP 3721 · 期末复习</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.65 system-ui,sans-serif;background:#f8f8f4;color:#133d35;margin:0}
+main{max-width:27rem;margin:18vh auto 0;padding:28px}b{font:600 13px ui-monospace,monospace;letter-spacing:2px;color:#16604f}h1{font-size:30px;letter-spacing:.03em;margin:10px 0 16px}p{margin:14px 0;color:#446661}button,input{font:inherit;border-radius:12px;padding:12px 16px;width:100%}input{border:1px solid #b6c8bf}button{background:#12574d;color:white;border:0;font-weight:600;margin-top:12px}
+progress{width:100%;accent-color:#136655;height:8px}
+</style></head>
+<body><main><b>COMP 3721</b><h1>计算理论期末复习</h1>
+<progress aria-label="载入中"></progress>
+<p role="status">正在打开复习页…</p>
+<form hidden><input type="password" autocomplete="off" spellcheck="false" placeholder="粘贴完整手机链接" aria-label="完整手机链接"><button>打开复习页</button></form>
+<button id="retry" hidden>重新加载</button>
+<noscript>请在开启 JavaScript 的 Safari 或 Chrome 中打开。</noscript>
+</main>
+<script>
+(()=>{
+'use strict'
+const store='comp3721-final-mobile-v1-unlock'
+const pages=["2bb8eee18a843f9bc42a.bin","d1aa082cd5cdfc83c205.bin","e91000416c5f5638a643.bin","7c3d20490212f659a46c.bin"]
+const status=document.querySelector('[role=status]'),form=document.querySelector('form'),input=form.querySelector('input'),bar=document.querySelector('progress'),retry=document.querySelector('#retry')
+const extract=s=>(s.trim().match(/#open=([a-zA-Z0-9_-]{43})(?:$|[\s&])/ )||[])[1]
+const fromUrl=extract(location.hash)
+function message(text,mode){
+ status.textContent=text
+ bar.hidden=mode!=='busy'
+ retry.hidden=mode!=='retry'
+ form.hidden=mode!=='entry'
+}
+async function load(n,key){
+ const res=await fetch('./'+pages[n],{referrerPolicy:'no-referrer'})
+ if(!res.ok)throw Error('network')
+ const data=new Uint8Array(await res.arrayBuffer())
+ if(data.length<29)throw Error('network')
+ const content=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12),additionalData:Uint8Array.of(n)},key,data.subarray(12))
+ return content
+}
+async function openPage(code){
+ if(!window.crypto?.subtle||!window.DecompressionStream)return message('请用新版 Safari 或 Chrome 打开完整手机链接。')
+ if(!code)return message('这是一份私人复习资料。请从聊天中打开完整手机链接，或把完整链接粘贴到下面。','entry')
+ message('正在打开复习页…','busy')
+ retry.onclick=()=>openPage(code)
+ let key,html
+ try{
+  const raw=Uint8Array.from(atob(code.replaceAll('-','+').replaceAll('_','/')+'='),c=>c.charCodeAt(0))
+  key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt'])
+  const payload=await load(0,key)
+  html=await new Response(new Blob([payload]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
+  if(!html.startsWith('<!doctype html>'))throw Error('invalid')
+ }catch(e){
+  if(e.name==='OperationError'||e.name==='InvalidCharacterError')return message('链接不完整或已失效。请重新复制包含 # 后内容的完整链接。','entry')
+  return message('暂时没能加载复习资料，请检查网络再重试。','retry')
+ }
+ try{localStorage.setItem(store,code)}catch{}
+ if(location.hash.startsWith('#open=')) history.replaceState(null,'',location.pathname)
+ const cache=[]
+ const pageImage=i=>{
+  if(!cache[i])cache[i]=load(i+1,key).then(bytes=>URL.createObjectURL(new Blob([bytes],{type:'image/png'}))).catch(e=>{delete cache[i];throw e})
+  return cache[i]
+ }
+ document.open()
+ window.studyPageImage=pageImage
+ document.write(html)
+ document.close()
+}
+form.onsubmit=e=>{e.preventDefault();const code=extract(input.value);input.value='';openPage(code)}
+let saved
+try{saved=localStorage.getItem(store)}catch{}
+openPage(fromUrl||saved)
+})()
+</script></body></html>
