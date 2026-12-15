@@ -10,6 +10,10 @@
 const params=new URLSearchParams(location.hash.slice(1)), fragment=params.get('open');
 const fail=(title,reason,retry=false)=>{
  document.getElementById('title').textContent=title;document.getElementById('hint').textContent=reason;
+ window.addEventListener('hashchange',()=>{
+  const next=new URLSearchParams(location.hash.slice(1)).get('open');
+  if(next && next!==fragment) location.reload();
+ });
  const b=document.getElementById('retry');b.hidden=!retry;b.onclick=()=>location.reload();
 };
 if(!fragment||!/^[A-Za-z0-9_-]{43}$/.test(fragment))return fail('请使用完整链接','请从原对话点击完整的手机链接，或用手机相机扫描二维码。只复制网页地址的前半段无法打开。');
