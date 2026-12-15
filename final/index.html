@@ -22,7 +22,7 @@ progress{width:100%;accent-color:#136655;height:8px}
 (()=>{
 'use strict'
 const store='comp3721-final-mobile-v1-unlock'
-const pages=["d2c5788ae615c203505d.bin","9dcafb7cfeb58af4c7e0.bin","78da599b49931b479ac7.bin","69cf619b3e61543ed0e8.bin"]
+const pages=["c4f8421e0eba7ee6ec85.bin","4a164acbd006a337f590.bin","4f0619af05bd273a9648.bin","5c015cc3f57051ac7069.bin"]
 const status=document.querySelector('[role=status]'),form=document.querySelector('form'),input=form.querySelector('input'),bar=document.querySelector('progress'),retry=document.querySelector('#retry')
 const extract=s=>(s.trim().match(/#open=([a-zA-Z0-9_-]{43})(?:$|[\s&])/ )||[])[1]
 const fromUrl=extract(location.hash)
@@ -59,7 +59,7 @@ async function openPage(code){
  try{localStorage.setItem(store,code)}catch{}
  if(location.hash.startsWith('#open=')){
   const topic=new URLSearchParams(location.search).get('topic')
-  const route=['stack','pda','p','np','tm'].includes(topic)?'#guide/'+topic:''
+  const route=topic==='focus'?'#focus':['stack','pda','p','np','tm','hier','npc','halting'].includes(topic)?'#guide/'+topic:''
   history.replaceState(null,'',location.pathname+route)
  }
  const cache=[]
