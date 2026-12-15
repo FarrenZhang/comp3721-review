@@ -22,7 +22,7 @@ progress{width:100%;accent-color:#136655;height:8px}
 (()=>{
 'use strict'
 const store='comp3721-final-mobile-v1-unlock'
-const pages=["2bb8eee18a843f9bc42a.bin","d1aa082cd5cdfc83c205.bin","e91000416c5f5638a643.bin","7c3d20490212f659a46c.bin"]
+const pages=["d2c5788ae615c203505d.bin","9dcafb7cfeb58af4c7e0.bin","78da599b49931b479ac7.bin","69cf619b3e61543ed0e8.bin"]
 const status=document.querySelector('[role=status]'),form=document.querySelector('form'),input=form.querySelector('input'),bar=document.querySelector('progress'),retry=document.querySelector('#retry')
 const extract=s=>(s.trim().match(/#open=([a-zA-Z0-9_-]{43})(?:$|[\s&])/ )||[])[1]
 const fromUrl=extract(location.hash)
@@ -57,7 +57,11 @@ async function openPage(code){
   return message('暂时没能加载复习资料，请检查网络再重试。','retry')
  }
  try{localStorage.setItem(store,code)}catch{}
- if(location.hash.startsWith('#open=')) history.replaceState(null,'',location.pathname)
+ if(location.hash.startsWith('#open=')){
+  const topic=new URLSearchParams(location.search).get('topic')
+  const route=['stack','pda','p','np','tm'].includes(topic)?'#guide/'+topic:''
+  history.replaceState(null,'',location.pathname+route)
+ }
  const cache=[]
  const pageImage=i=>{
   if(!cache[i])cache[i]=load(i+1,key).then(bytes=>URL.createObjectURL(new Blob([bytes],{type:'image/png'}))).catch(e=>{delete cache[i];throw e})
