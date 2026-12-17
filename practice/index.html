@@ -19,10 +19,24 @@ button,input{border-radius:9px;padding:12px 15px;font:inherit;width:100%}input{b
 </main><script>
 (()=>{
 'use strict'
-const ids=["f98a766c7d573064f8c0e9a8","edd3c33aa916214b6d903347","3ff6e6002af88f0690efb745","c0d7e6989b9553de0f78fa3c","a07aeab3a3d4e3aab5d6eb9a","c1a242b8beb456625576790a","73ac76e9744ba491706bb5f7","81eaf9bc74d9ab79dac68a00","b5459248255b68d2a0a61f4b","986a33f030836a6642d2d941","3c74f505244b7ad10844e28c","c7cba7dbfadf3e2e93fceebc","21d2f2e61da208a9e40c1da6","1d05112fd4ba98624c966916","6076194b6ba1f0f51c1223af","44ce70d4ae1f7239d8a1f006","c7e33aedfc88eceb5888c835","8fba8c8bb3452122c3e83530","04fc71f8840413d235c873ce","49930efcbdc7bf2ff6e1f55d","fbff5135e6fd3c80f937d379","d6b998328238a53d8469dd94","5bc79921c3450a09d182edba","0faded6027439c1f9da9f48c","07da7ad8aee3dde678e13083","718648e7c1712e9d37af5438","8fde77d60375e4fd3ac9fc27","4146798e2194f67478439187","cd6342c738a3ff980ecb0fcc","fb0223522a462aa6bf97a17c","a4eac5e69583d4a027808200"],encoder=new TextEncoder(),decoder=new TextDecoder()
+const ids=["630f19b7514a9dd23e9b9673","cbab019b2a3aa5e0bb5fe202","81f2e097480473fa7dc141ce","3168d2464eb7979fb09da6a3","71bbb80049cbf5358e8c3d14","d0096e3c92c996505daa13e2","fb68ce06a8eec32ae72b5c20","15a87e6642b459125acf747e","c6e396e91f601c40a60a01bd","81c5f86e8e1906180c9fc041","aa2580451fd8e78731f0788e","246fb5953289a63b7d34c8f4","263e359a6273e4ea9cc7324d","414ebc007dd118ef3eebafaa","0cf697a6a88b3b3ff00b26d0","bf5bf80062a5da3ff662baa2","45ab84e6133ce12e5d21e547","e07596f6effd86b38cfde351","7e119ee2336a9ec9e3b5c520","d14e9e9495f4e433edcdfb1c","7c88f9f4dc0748ab6906d8fe","293a38dcf31ccb00300dffa1","65cabd1efe301a47e985d43d","68355dc2bfd29d57b4451770","af4f609ec332fbaf12276cf5","53f296fe9bcaad04bd39af38","35dfb85317f0d5296db1de82","2fd625e69c389a7cad2cee42"],encoder=new TextEncoder(),decoder=new TextDecoder()
 const $=s=>document.querySelector(s),status=$('[role=status]'),form=$('form'),input=$('#link'),retry=$('#retry'),progress=$('progress')
-const read=s=>s.trim().match(/#open=([A-Za-z0-9_-]{43})(?:&start=(task\d{1,2}|unit\d{1,2}|coach(?:[0-9]|1[0-9]|2[0-4])|plan))?$/)
-const initial=read(location.hash)
+const slot='comp3721-tab-unlock-practice'
+const dest=/^(?:task\d{1,2}|unit\d{1,2}|coach(?:[0-9]|1[0-9]|2[0-4])|plan|logic|redrill)$/
+function read(s){
+ let v=s.trim().replace(/&amp;/g,'&')
+ try{v=decodeURIComponent(v)}catch{}
+ const a=v.match(/(?:#open=|^)([A-Za-z0-9_-]{43})(?![A-Za-z0-9_-])/)
+ if(!a)return null
+ const wanted=v.match(/&start=([A-Za-z0-9]+)/)?.[1]
+ return [null,a[1],dest.test(wanted)?wanted:'coach8']
+}
+let initial=read(location.hash)
+if(!initial)try{
+ const s=sessionStorage.getItem(slot)
+ const route=location.hash.slice(1)
+ if(s&&dest.test(route))initial=[null,s,route]
+}catch{}
 if(location.hash.startsWith('#open='))history.replaceState(null,'',location.pathname)
 function tell(text,mode){
  status.textContent=text
@@ -33,7 +47,10 @@ function encode(bytes){let s='';for(let i=0;i<bytes.length;i+=8192)s+=String.fro
 const aad=i=>encoder.encode('practice-2026/'+i)
 const decrypt=(key,msg,id)=>crypto.subtle.decrypt({name:'AES-GCM',iv:msg.subarray(0,12),additionalData:aad(id)},key,msg.subarray(12))
 async function load(key,id){
- const r=await fetch('./'+ids[id]+'.bin',{credentials:'omit',referrerPolicy:'no-referrer'})
+ let r
+ for(let attempt=0;attempt<2;attempt++){
+  try{r=await fetch('./'+ids[id]+'.bin',{credentials:'omit',cache:attempt?'reload':'default',referrerPolicy:'no-referrer'});if(r.ok)break}catch(e){if(attempt)throw e}
+ }
  if(!r.ok)throw Error('fetch')
  const msg=new Uint8Array(await r.arrayBuffer())
  if(msg.length<29)throw Error('fetch')
@@ -98,12 +115,13 @@ async function unlock(match){
     if(revision===current)localStorage.setItem(saved,encode(buf))
    }catch{const el=document.getElementById('local');if(el)el.textContent='此浏览器未允许保存。关闭后本次进度可能丢失。'}
  }
- history.replaceState(null,'',location.pathname+'#'+(match[2]||'plan'))
+ try{sessionStorage.setItem(slot,match[1])}catch{}
+ history.replaceState(null,'',location.pathname+'#'+(match[2]||'coach8'))
  document.open()
  let editURL
  async function editor(){
    if(!editURL){
-    const content=await load(key,30)
+    const content=await load(key,ids.length-1)
     const stream=new Blob([content]).stream().pipeThrough(new DecompressionStream('gzip'))
     const bytes=await new Response(stream).arrayBuffer()
     editURL=URL.createObjectURL(new Blob([bytes],{type:'text/html;charset=UTF-8'}))
@@ -115,6 +133,7 @@ async function unlock(match){
  document.close()
  scans(key)
 }
+window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#open='))location.reload()})
 form.addEventListener('submit',ev=>{ev.preventDefault();const m=read(input.value);input.value='';unlock(m)})
 unlock(initial)
 })()
