@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f6f7f4">
+<title>个人复习 · 加密入口</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f4;color:#172f40;font:16px/1.7 system-ui,sans-serif}
+main{max-width:28rem;margin:clamp(40px,16vh,160px) auto;padding:24px}svg{display:block}h1{font-size:1.8rem;line-height:1.25;margin:24px 0 16px}p{color:#425d66;margin:12px 0 18px}
+button,input{border-radius:9px;padding:12px 15px;font:inherit;width:100%}input{border:1px solid #b7cdcd;background:#fff;color:inherit}label{font-weight:600;display:block;margin-bottom:6px}button{margin-top:14px;cursor:pointer;border:none;background:#006962;color:#fff;font-weight:600}small{display:block;color:#526976;margin-top:18px}progress{width:100%;height:9px;accent-color:#006962}
+</style></head><body><main>
+<svg viewBox="0 0 44 44" width="44" height="44" role="img" aria-label="已加密"><rect rx="12" width="44" height="44" fill="#006962"/><path d="M15 21v-5a7 7 0 0 1 14 0v5" fill="none" stroke="#fff" stroke-width="2.5"/><rect x="11" y="19" width="22" height="16" rx="4" fill="#fff"/><rect x="20" y="24" width="4" height="7" rx="2" fill="#006962"/></svg>
+<h1>个人复习看板</h1><p role="status" aria-live="polite">正在检查访问链接…</p>
+<progress aria-label="正在载入"></progress>
+<form hidden><label for="link">完整访问链接</label><input id="link" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="粘贴含解锁信息的链接"><button>解锁看板</button></form>
+<button id="retry" hidden>重新加载</button><small>资料在此设备上解密。请勿转发完整链接或二维码。</small>
+<noscript>请启用 JavaScript，再用完整链接进入。</noscript>
+</main><script>
+(()=>{
+'use strict'
+const ids=["3b40efd371829964b6819c2b","edd3c33aa916214b6d903347","3ff6e6002af88f0690efb745","c0d7e6989b9553de0f78fa3c","a07aeab3a3d4e3aab5d6eb9a","c1a242b8beb456625576790a","73ac76e9744ba491706bb5f7","81eaf9bc74d9ab79dac68a00","b5459248255b68d2a0a61f4b","986a33f030836a6642d2d941","3c74f505244b7ad10844e28c","c7cba7dbfadf3e2e93fceebc","21d2f2e61da208a9e40c1da6","1d05112fd4ba98624c966916","6076194b6ba1f0f51c1223af","44ce70d4ae1f7239d8a1f006","c7e33aedfc88eceb5888c835","8fba8c8bb3452122c3e83530","04fc71f8840413d235c873ce","49930efcbdc7bf2ff6e1f55d","fbff5135e6fd3c80f937d379","d6b998328238a53d8469dd94","5bc79921c3450a09d182edba","0faded6027439c1f9da9f48c","07da7ad8aee3dde678e13083","718648e7c1712e9d37af5438","8fde77d60375e4fd3ac9fc27","4146798e2194f67478439187","cd6342c738a3ff980ecb0fcc","fb0223522a462aa6bf97a17c"],encoder=new TextEncoder(),decoder=new TextDecoder()
+const $=s=>document.querySelector(s),status=$('[role=status]'),form=$('form'),input=$('#link'),retry=$('#retry'),progress=$('progress')
+const read=s=>s.trim().match(/#open=([A-Za-z0-9_-]{43})(?:&start=(task\d{1,2}|unit\d{1,2}|plan))?$/)
+const initial=read(location.hash)
+if(location.hash.startsWith('#open='))history.replaceState(null,'',location.pathname)
+function tell(text,mode){
+ status.textContent=text
+ form.hidden=mode!=='form';progress.hidden=mode!=='load';retry.hidden=mode!=='retry'
+}
+function decode(s){return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0))}
+function encode(bytes){let s='';for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(s)}
+const aad=i=>encoder.encode('practice-2026/'+i)
+const decrypt=(key,msg,id)=>crypto.subtle.decrypt({name:'AES-GCM',iv:msg.subarray(0,12),additionalData:aad(id)},key,msg.subarray(12))
+async function load(key,id){
+ const r=await fetch('./'+ids[id]+'.bin',{credentials:'omit',referrerPolicy:'no-referrer'})
+ if(!r.ok)throw Error('fetch')
+ const msg=new Uint8Array(await r.arrayBuffer())
+ if(msg.length<29)throw Error('fetch')
+ return decrypt(key,msg,id)
+}
+function scans(key){
+ const cache=new Map()
+ async function image(img){
+   const id=Number(img.dataset.study)
+   if(!Number.isInteger(id)||id<=0||id>=ids.length||img.hasAttribute('src'))return
+   try{
+     if(!cache.has(id))cache.set(id,load(key,id).then(bytes=>URL.createObjectURL(new Blob([bytes],{type:'image/png'}))))
+     img.src=await cache.get(id)
+   }catch{
+     cache.delete(id);img.alt='原图加载失败，点此重试';img.onclick=()=>image(img)
+   }
+ }
+ const onView=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){onView.unobserve(e.target);image(e.target)}},{rootMargin:'160px'})
+ function scan(el,add){
+  if(el.nodeType!==1)return
+  const act=im=>add?onView.observe(im):onView.unobserve(im)
+  if(el.matches('img[data-study]'))act(el)
+  el.querySelectorAll('img[data-study]').forEach(act)
+ }
+ new MutationObserver(records=>{for(let rec of records){
+   for(let node of rec.removedNodes)scan(node,false)
+   for(let node of rec.addedNodes)scan(node,true)
+ }}).observe(document.body,{subtree:true,childList:true})
+ scan(document.body,true)
+}
+async function unlock(match){
+ if(!match)return tell('请用手机扫描专属二维码，或在下方粘贴完整访问链接。','form')
+ if(!window.crypto?.subtle||!window.DecompressionStream||!window.IntersectionObserver)return tell('请在新版 Safari 或 Chrome 中打开完整访问链接。','form')
+ tell('正在加载并解密复习资料…','load')
+ retry.onclick=()=>unlock(match)
+ let key,html,progressKey
+ try{
+   const raw=decode(match[1])
+   key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt'])
+   const body=await load(key,0)
+   html=await new Response(new Blob([body]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
+   if(!/^<!doctype html>/i.test(html))throw Error('invalid')
+   const master=await crypto.subtle.importKey('raw',raw,'HKDF',false,['deriveKey'])
+   progressKey=await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:aad('storage'),info:aad('progress')},master,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+   raw.fill(0)
+ }catch(e){
+   if(e.name==='OperationError'||e.message==='invalid')return tell('此链接无法解锁当前版本，请重新扫描专属二维码。','form')
+   return tell('加载未完成，请检查网络后重试。','retry')
+ }
+ const saved='practice-progress-v1'
+ let db={},revision=0
+ try{
+   const encoded=localStorage.getItem(saved)
+   if(encoded)db=JSON.parse(decoder.decode(await decrypt(progressKey,Uint8Array.from(atob(encoded),c=>c.charCodeAt(0)),'progress')))
+ }catch{}
+ async function save(s){
+   const current=++revision
+   try{
+    const iv=crypto.getRandomValues(new Uint8Array(12))
+    const body=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad('progress')},progressKey,encoder.encode(s))
+    let buf=new Uint8Array(12+body.byteLength);buf.set(iv);buf.set(new Uint8Array(body),12)
+    if(revision===current)localStorage.setItem(saved,encode(buf))
+   }catch{const el=document.getElementById('local');if(el)el.textContent='此浏览器未允许保存。关闭后本次进度可能丢失。'}
+ }
+ history.replaceState(null,'',location.pathname+'#'+(match[2]||'plan'))
+ document.open()
+ window.studyStore={db,save}
+ document.write(html)
+ document.close()
+ scans(key)
+}
+form.addEventListener('submit',ev=>{ev.preventDefault();const m=read(input.value);input.value='';unlock(m)})
+unlock(initial)
+})()
+</script></body></html>
