@@ -22,7 +22,7 @@ progress{width:100%;accent-color:#136655;height:8px}
 (()=>{
 'use strict'
 const store='comp3721-final-mobile-v1-unlock'
-const pages=["4d5bfd4b4a3ae7cdb5a8.bin","8946d935f3ce78fe22e2.bin","16b3f9b9f6def837e2dc.bin","02dbc6a97b9e097d5681.bin"]
+const pages=["5d8fa90eedcab56f9d57.bin","424e839925a091095a65.bin","2f07db5b1aa9d07c708c.bin","7f04b4b2e2d3e1a55b54.bin"]
 const status=document.querySelector('[role=status]'),form=document.querySelector('form'),input=form.querySelector('input'),bar=document.querySelector('progress'),retry=document.querySelector('#retry')
 const extract=s=>(s.trim().match(/#open=([a-zA-Z0-9_-]{43})(?:$|[\s&])/ )||[])[1]
 const fromUrl=extract(location.hash)
@@ -59,7 +59,7 @@ async function openPage(code){
  try{localStorage.setItem(store,code)}catch{}
  if(location.hash.startsWith('#open=')){
   const topic=new URLSearchParams(location.search).get('topic')
-  const route=/^study[0-8]$/.test(topic)?'#study/'+topic.slice(-1):topic==='walk'?'#walk':topic==='bag'?'#walk/h43':topic==='kite'?'#walk/13.6':topic==='focus'?'#focus':['cfg','stack','pda','p','np','tm','hier','npc','halting'].includes(topic)?'#guide/'+topic:''
+  const route=/^study(?:[0-9]|1[0-4])$/.test(topic)?'#study/'+topic.slice(5):topic==='walk'?'#walk':topic==='bag'?'#walk/h43':topic==='kite'?'#walk/13.6':topic==='focus'?'#focus':['cfg','stack','pda','p','np','tm','hier','npc','halting'].includes(topic)?'#guide/'+topic:''
   history.replaceState(null,'',location.pathname+route)
  }
  const cache=[]
