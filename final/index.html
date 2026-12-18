@@ -22,7 +22,7 @@ progress{width:100%;accent-color:#136655;height:8px}
 (()=>{
 'use strict'
 const store='comp3721-final-mobile-v1-unlock'
-const pages=["140f5b529fdf63c478cf.bin"]
+const pages=["fcd0060e627b6462758c.bin"]
 const status=document.querySelector('[role=status]'),form=document.querySelector('form'),input=form.querySelector('input'),bar=document.querySelector('progress'),retry=document.querySelector('#retry')
 const extract=s=>(s.trim().match(/#open=([a-zA-Z0-9_-]{43})(?:$|[\s&])/ )||[])[1]
 const fromUrl=extract(location.hash)
@@ -59,7 +59,7 @@ async function openPage(code){
  try{localStorage.setItem(store,code)}catch{}
  if(location.hash.startsWith('#open=')){
   const topic=new URLSearchParams(location.search).get('topic')
-  const route=/^study(?:[0-9]|1[0-9]|2[0-9])$/.test(topic)?'#study/'+topic.slice(5):topic==='walk'?'#walk':topic==='bag'?'#walk/h43':topic==='kite'?'#walk/13.6':topic==='focus'?'#focus':['cfg','stack','pda','p','np','tm','hier','npc','halting'].includes(topic)?'#guide/'+topic:'#study/8'
+  const route=/^study(?:[0-9]|1[0-9]|2[0-9]|3[0-4])$/.test(topic)?'#study/'+topic.slice(5):topic==='walk'?'#walk':topic==='bag'?'#walk/h43':topic==='kite'?'#walk/13.6':topic==='focus'?'#focus':['cfg','stack','pda','p','np','tm','hier','npc','halting'].includes(topic)?'#guide/'+topic:'#study/8'
   history.replaceState(null,'',location.pathname+route)
  }
  document.open()
