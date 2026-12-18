@@ -19,10 +19,10 @@ button,input{border-radius:9px;padding:12px 15px;font:inherit;width:100%}input{b
 </main><script>
 (()=>{
 'use strict'
-const ids=["7d2adb5946772489c7d79202","54b7b899ee6ca4d1e1f8d747","712238095ce874647a78695d","50e622c07af4bdac13fc27c3","56a21f33e1ec12ff30bd7236","f9f0eb0c9abe19a790e8cac3","12aea9a4d03222da463ccabd","7dc6e22ffc9a3650534fa843","f41bbbbe9b611aa82eb22d8e","f668e4355bc9dddfffc6d6d2","2a3cd35345ca5a120b81d39a","48d48c568e1e9fedf43ef3fc","0d84bce6db5cacbe8592c377","f0b363efac5095a8e5591200","827bf66799a3a764ffd8c51b","d6f0db7a39db38d9c97f5cf7","a0117f5775eeee1ec4520eec","60f3f3dcad831da1ed95d42c","f55bd21032b53693a9c6d53d","5c84d12abe1e9126e9bbb907","34ddd6d645658cf4b81dc74b","8b7a08feb742c80de5a45505","dc73bbd92322dac637cb8499","7e323627bd2c9172a24cddec","ca9e50f926d9af1376ae0935","80688579256145a97dae40c3","cd2af7816e10e4fa5da2c484","4250c1e0a4d908e1443de851"],encoder=new TextEncoder(),decoder=new TextDecoder()
+const ids=["6f28c9fb78e77683d94aad19","7234b97208420687ad881e5c","dd297903a21b977fcc35669d","2f0660a7c0cff1c9762125e3","e9ba708cfbc7373c52ffc2d0","feabc55ea08103795acb327a","e905dfe49322b423bf8f7511","f81fecbfa1a649363d758331","386a1a56510519186dbfaf96","60ae3c8ca714a9e2d2105db5","58645498c5fd6f6ff281f165","a978ff49783a6a3fde5372fd","6b0e6b330dbe20fb16c5b16f","94a4f842979772dc788cf295","4ddb789639b8aba166e11ac1","1b5f36725f59908a40c4ceee","fc127dd173a574ce1c098ce4","6c5cbcc58c03709dd0c8d6a6","5407a2cbcab8d8870a455a53","dba272240d11be30361f5970","6dd8662ea0e8d84a101d278c","d2536b76b988cafc6598b1cf","3a33360a28e9d2cfa7eb35b1","af34f0896672bcb5d08de070","e5182102d6b782d79fcc0789","c7e4c5b2480dbbfe45313e89","c9005dfba98519b49b418636","80f71bae9f573f1139ecae40"],encoder=new TextEncoder(),decoder=new TextDecoder()
 const $=s=>document.querySelector(s),status=$('[role=status]'),form=$('form'),input=$('#link'),retry=$('#retry'),progress=$('progress')
 const slot='comp3721-tab-unlock-practice'
-const dest=/^(?:task\d{1,2}|unit\d{1,2}|coach(?:[0-9]|1[0-9]|2[0-4])|plan|logic|redrill)$/
+const dest=/^(?:task\d{1,2}|unit\d{1,2}|coach(?:[0-9]|1[0-9]|2[0-9])|plan|logic|redrill)$/
 function read(s){
  let v=s.trim().replace(/&amp;/g,'&')
  try{v=decodeURIComponent(v)}catch{}
